@@ -1,46 +1,51 @@
-# dotfiles
-This repository contains my personal configuration files and scripts for optimizing my development environment. Includes settings for Bash, Vim, ZSH, and more. Easily back up, synchronize, and customize your environment.
+# Dotfiles
 
-## One command (Fedora and Ubuntu)
+Fedora developer configuration for **Fish**, **Kitty**, **Neovim**, **Fastfetch**, **tmux**, **LazyGit**, and **Docker Engine + Compose**. Neovim and Kitty use the **Kanagawa Wave** theme; Kitty uses JetBrainsMono Nerd Font Mono.
 
-```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/CodeOpsHQ/dotfiles/main/bootstrap.sh)
-```
-
-Read [`bootstrap.sh`](bootstrap.sh) before you run it. It:
-
-1. **backs up** every config it's about to replace to `~/.dotfiles-backup/<date>/` (nothing is deleted),
-2. installs the tools with `dnf` (Fedora) or `apt` (Ubuntu): zsh, git, gh, neovim, tmux, fzf, zoxide, bat, ripgrep, fd, lazygit, podman (and Ghostty + the Hack Nerd Font on a desktop),
-3. clones this repo to `~/dotfiles` and links the dev configs (zsh, nvim, tmux, ghostty, kitty, lazygit, yazi, the prompts),
-4. asks which **prompt** you want. All three look exactly the same:
-   - **Powerlevel10k** (my prompt; on [very limited support](https://github.com/romkatv/powerlevel10k): no new features, most bugs won't be fixed)
-   - **Starship** (`.config/starship/starship.toml`)
-   - **Oh My Posh** (`.config/oh-my-posh/p10k-pure.omp.toml`)
-5. asks for your Git name and email (never stored in this repo),
-6. installs the tmux and zsh plugins and makes zsh your shell.
-
-It's safe to run again. Options: `--prompt powerlevel10k|starship|oh-my-posh`, `--name`, `--email`, `--yes` (no questions), `--no-gui`.
-
-Switch prompts later: `echo starship > ~/.local/state/dotfiles/prompt` (or `powerlevel10k`, `oh-my-posh`), then open a new terminal.
-
-## Manual install with GNU Stow
-
-You need Git, fzf, Stow and zsh.
+## Install on Fedora
 
 ```bash
-git clone https://github.com/codeopshq/dotfiles.git
-cd dotfiles
-stow .
+git clone https://github.com/CodeOpsHQ/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+./install.sh
 ```
 
-This links everything, including the desktop configs (Sway, Waybar, Rofi).
+`install.sh` is idempotent. It checks for Fedora, installs the development packages with `dnf`, configures Docker's official Fedora repository, enables Docker, and adds your user to the `docker` group. Existing Neovim, Kitty, and Fastfetch configurations are moved to `~/.dotfiles_backup_<YYYYMMDD_HHMMSS>` before GNU Stow links this checkout into your home directory.
 
-The desktop configs also need: `sway`, `waybar`, `rofi` (the Wayland build; on older Ubuntu/Fedora it is the `rofi-wayland` package), `dunst`, `jq` (the notification center), `swaylock`, `swayidle`, Font Awesome 7 (Waybar and Rofi icons) and, optionally, `playerctl` (the power menu pauses media before suspend).
+Fish is installed as a package only. This repository does not create or manage Fish configuration. To optionally make it your login shell, run this yourself after installation:
 
-## Contributing
+```bash
+chsh -s "$(which fish)"
+```
 
-If you have any suggestions or find any bugs, please open an issue or pull request on GitHub.
+Log out and back in after installation so the Docker group membership takes effect. Membership in the `docker` group is root-equivalent; only grant it to trusted users.
+
+Complete the local account setup with:
+
+```bash
+gh auth login
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+To refresh the links after pulling changes:
+
+```bash
+cd ~/dotfiles
+stow --restow --target="$HOME" .
+```
+
+## Configuration
+
+- `.config/nvim/init.lua` — standalone Neovim configuration with Kanagawa Wave, Telescope, Neo-tree, Treesitter, LSP, completion, and formatting.
+- `.config/kitty/kitty.conf` — Kanagawa Wave palette, JetBrainsMono Nerd Font Mono, and confirmation for large pastes.
+- `.config/fastfetch/config.jsonc` — Fastfetch layout and system modules.
+- `.config/tmux/tmux.conf` — tmux configuration using Fish as its default shell.
+
+`bootstrap.sh` is retained as a compatibility wrapper; use `install.sh` for new installations.
+
+For the bilingual Persian/English cheat sheet, see [the developer first-aid guide](<Firs Aid Help for my dummy and lazy friend.md>). The guide is excluded from Stow and remains in the checkout rather than being linked into `$HOME`.
 
 ## License
 
-This repository is released under the [MIT License](LICENSE).
+MIT; see [LICENSE](LICENSE).
