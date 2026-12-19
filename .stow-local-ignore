@@ -1,4 +1,4 @@
-# GNU Stow's default ignore list, plus the bootstrap script (so `stow .` doesn't link it into ~)
+# Keep repository metadata and installer/documentation files out of ~.
 RCS
 .+,v
 CVS
@@ -12,7 +12,9 @@ _darcs
 \.gitmodules
 .+~
 \#.*\#
-^/README.*
-^/LICENSE.*
-^/COPYING
-^/bootstrap\.sh
+^/README\.md$
+^/LICENSE$
+^/COPYING$
+^/install\.sh$
+^/bootstrap\.sh$
+^/Firs Aid Help for my dummy and lazy friend\.md$
